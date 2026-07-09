@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đọc Truyện - Nhặt Được Một Cô Con Gái Tổng Tài</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; color: #e94560; margin: 20px 0; font-size: 1.5em; }
+        .chapter-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+        .chapter-btn {
+            background: #16213e; color: #eee; border: 1px solid #0f3460;
+            padding: 10px 15px; border-radius: 8px; cursor: pointer;
+            transition: all 0.3s; font-size: 14px;
+        }
+        .chapter-btn:hover, .chapter-btn.active { background: #e94560; border-color: #e94560; }
+        #content {
+            background: #16213e; padding: 25px; border-radius: 12px;
+            line-height: 2; white-space: pre-wrap; font-size: 16px;
+            min-height: 300px; border: 1px solid #0f3460;
+        }
+        #content h2 { color: #e94560; margin-bottom: 15px; text-align: center; }
+        .loading { text-align: center; color: #aaa; padding: 50px; }
+        .back-btn {
+            display: block; margin: 20px auto; background: #0f3460;
+            color: #eee; border: none; padding: 10px 25px;
+            border-radius: 8px; cursor: pointer; font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 Nhặt Được Một Cô Con Gái Tổng Tài<br><small>Vợ Ta Còn Đêm Nào Cũng Trêu Ghẹo Ta</small></h1>
+        
+        <div class="chapter-list" id="chapterList"></div>
+        
+        <div id="content">
+            <div class="loading">👈 Chọn chương bên trên để đọc</div>
+        </div>
+        
+        <button class="back-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ Lên đầu trang</button>
+    </div>
+
+    <script>
+        const TEN_TRUYEN = 'co-gai-tong-tai';
+        let tongSoChuong = 10; // Sẽ tự cập nhật khi load
+        
+        function taoDanhSachChuong() {
+            const listDiv = document.getElementById('chapterList');
+            listDiv.innerHTML = '';
+            for (let i = 1; i <= tongSoChuong; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'chapter-btn';
+                btn.textContent = `Chương ${i}`;
+                btn.onclick = function() {
+                    loadChapter(i);
+                    document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                };
+                listDiv.appendChild(btn);
+            }
+        }
+        
+        async function loadChapter(chuong) {
+            const contentDiv = document.getElementById('content');
+            contentDiv.innerHTML = '<div class="loading">⏳ Đang tải chương ' + chuong + '...</div>';
+            
+            try {
+                const response = await fetch(`truyen/${TEN_TRUYEN}/chuong-${chuong}.json`);
+                if (!response.ok) throw new Error('Chưa có dữ liệu');
+                const data = await response.json();
+                contentDiv.innerHTML = `
+                    <h2>${data.tieuDe}</h2>
+                    <p style="text-align:center;color:#aaa;font-size:13px;margin-bottom:15px">
+                        📅 Cập nhật: ${new Date(data.thoiGian).toLocaleString('vi-VN')}
+                    </p>
+                    <hr style="border-color:#0f3460;margin-bottom:20px">
+                    ${data.noiDung.replace(/\n/g, '<br>')}
+                `;
+                window.scrollTo({top: contentDiv.offsetTop - 20, behavior: 'smooth'});
+            } catch (error) {
+                contentDiv.innerHTML = '<div class="loading">❌ Chương này chưa có dữ liệu.<br>Hãy chạy script lấy truyện trước nhé!</div>';
+            }
+        }
+        
+        taoDanhSachChuong();
+    </script>
+</body>
+</html>
